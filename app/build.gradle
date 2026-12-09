@@ -1,35 +1,42 @@
 apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+localProps.load(new FileInputStream(localPropsFile))
 
 android {
-    namespace "com.aosmi.lenter"
-    compileSdkVersion 35
-    
-    signingConfigs {
-        release {
-            /* storeFile file('../my-release-key.jks')
-            storePassword ''
-            keyAlias ''
-            keyPassword '' */
-        }
-    }
+    namespace "com.aosmi.gloomybackground"
+    compileSdk 35
 
     defaultConfig {
-        applicationId "com.aosmi.lenter"
-        minSdkVersion 16
-        targetSdkVersion 35
+        applicationId "com.aosmi.gloomybackground"
+        minSdk 26
+        targetSdk 35
         versionCode 1
         versionName "1.0"
-        resConfigs "en", "ru"
+    }
+
+    signingConfigs {
+        release {
+            /* keyAlias localProps['keystore.alias']
+            keyPassword localProps['keystore.password']
+            storeFile file(localProps['keystore.file'])
+            storePassword localProps['keystore.storePassword'] */
+        }
     }
 
     buildTypes {
+        debug {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-        debug {
             signingConfig signingConfigs.release
         }
     }
@@ -38,8 +45,12 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
 }
 
 dependencies {
-    testImplementation 'junit:junit:4.13.2'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
 }
